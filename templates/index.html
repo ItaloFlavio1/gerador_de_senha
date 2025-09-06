@@ -53,6 +53,11 @@
                     <label for="simbolos">Incluir símbolos</label>
                     <input type="checkbox" id="simbolos" name="simbolos" class="checkbox-custom" {% if usar_simbolos %}checked{% endif %}>
                 </div>
+
+                <div class="opcao-anatel">
+                    <label for="anatel">Padrão Anatel (Exclusivo Para Redes WIFI) </label>
+                    <input type="checkbox" id="anatel" name="anatel" class="checkbox-custom" {% if usar_anatel %}checked{% endif %}>
+                </div>
             </div>
 
             <button type="submit" class="btn">Gerar Senha</button>

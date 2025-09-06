@@ -1,6 +1,23 @@
 import random
 import string
 
+def gerar_senha_anatel():
+    letras_maisculas = string.ascii_lowercase
+    letras_minusculas = string.ascii_uppercase
+    numeros = string.digits
+    simbolos = "!!@#$%&*."  
+
+    senha_parcial = [
+        random.choice(letras_maisculas),
+        random.choice(letras_minusculas),
+        random.choice(numeros),
+        random.choice(simbolos),
+    ]
+    todos_caracteres = letras_maisculas + letras_minusculas + numeros + simbolos
+    for _ in range(4):
+        senha_parcial.append(random.choice(todos_caracteres))
+    return ''.join(senha_parcial)
+
 def gerar_senha(comprimento, usar_letras=True, usar_numeros=True, usar_simbolos=True):
     if comprimento <= 0:
         return "Comprimento inválido!"
@@ -11,7 +28,7 @@ def gerar_senha(comprimento, usar_letras=True, usar_numeros=True, usar_simbolos=
     if usar_numeros:
         caracteres += string.digits
     if usar_simbolos:
-        caracteres += string.punctuation
+        caracteres += "!@#$%&*."
 
     if not caracteres:
         return "Nenhuma opção selecionada!"
