@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel • {{ store.store_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v='mensagens-3') }}">
+</head>
+<body class="admin-page">
+  <header class="store-header"><div class="container admin-toolbar">
+    <a class="admin-brand" href="{{ url_for('admin.index') }}"><span class="admin-brand-icon" aria-hidden="true">{{ store.store_name.split()[-1][:2] }}</span><span>{{ store.store_name }} <small>Painel de gerenciamento</small></span></a>
+    <nav class="admin-actions" aria-label="Ações do painel"><a class="admin-store-link" href="{{ url_for('catalog.index') }}">Ver loja ↗</a>
+    {% if session.get('admin') %}
+      <form action="{{ url_for('admin.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="admin-logout" type="submit">Sair</button>
+      </form>
+    {% endif %}</nav>
+  </div></header>
+  {% if session.get('admin') %}
+  <div class="admin-navigation"><nav class="container" aria-label="Navegação administrativa">
+    <a class="{{ 'active' if request.endpoint not in ['admin.categories', 'admin.delete_category', 'admin.messages'] else '' }}" href="{{ url_for('admin.index') }}">Produtos</a>
+    <a class="{{ 'active' if request.endpoint in ['admin.categories', 'admin.delete_category'] else '' }}" href="{{ url_for('admin.categories') }}">Categorias</a>
+    <a class="{{ 'active' if request.endpoint == 'admin.messages' else '' }}" href="{{ url_for('admin.messages') }}">Mensagens do WhatsApp</a>
+    <span class="admin-session">{{ session['admin'] }}</span>
+  </nav></div>
+  {% endif %}
+  <main class="container admin-main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="admin-alert {{ category }}" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body></html>

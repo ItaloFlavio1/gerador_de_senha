@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ store.store_name }} • Catálogo Online{% endblock %}</title>
+  <meta name="description" content="{{ store.store_tagline }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/storefront.css', v='varejo-br-2') }}" />
+</head>
+<body>
+  <div class="utility-bar"><div class="container utility-inner"><span>{{ store.city_region }}</span><span>{{ store.delivery_info }}</span></div></div>
+  <header class="store-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        {% set words = store.store_name.split() %}
+        <div class="brand-avatar" aria-hidden="true">
+          {{ (words[-1][:2] if words|length > 1 else words[0][:2]) | upper }}
+        </div>
+        <div class="brand-info">
+          <div class="brand-title-row">
+            <h1 class="brand-name">{{ store.store_name }}</h1>
+          </div>
+          <p class="brand-tagline">{{ store.store_tagline }}</p>
+        </div>
+      </div>
+
+      <div class="search-box header-search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+        <input type="search" id="searchInput" class="search-input" value="{{ search_query }}" placeholder="Busque por produtos na IMPORTS CM" aria-label="Buscar produtos" autocomplete="off" />
+        <button type="button" class="clear-search-btn {% if not search_query %}hidden{% endif %}" id="clearSearchBtn" aria-label="Limpar busca">×</button>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="cart-header-btn" id="openCartHeaderBtn" aria-label="Abrir sacola de pedidos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span>Sacola</span>
+          <span class="cart-count-pill" id="headerCartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="store-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><strong>{{ store.store_name }}</strong><p>{{ store.city_region }}</p></div>
+      <p class="footer-note">Pequenos essenciais. Uma rotina mais prática.<br>Faça seu pedido pelo WhatsApp.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

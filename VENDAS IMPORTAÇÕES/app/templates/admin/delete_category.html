@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<section class="admin-panel login-panel">
+  <h1>Excluir categoria?</h1>
+  <p>A categoria <strong>{{ category.name }}</strong> será removida da loja.</p>
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if product_count %}
+      <p>Esta categoria tem {{ product_count }} produto(s), incluindo os ocultos. Escolha para onde movê-los antes de excluir.</p>
+      {% if categories %}
+      <label>Mover produtos para<select class="form-input" name="target_category_id" required>
+        <option value="">Selecione uma categoria</option>
+        {% for other in categories %}<option value="{{ other.id }}">{{ other.name }}</option>{% endfor %}
+      </select></label>
+      {% else %}
+      <p>Crie outra categoria para receber os produtos e depois volte para excluir esta.</p>
+      <a href="{{ url_for('admin.categories') }}">+ Adicionar categoria</a>
+      {% endif %}
+    {% endif %}
+    <div class="admin-actions">
+      {% if not product_count or categories %}<button class="btn-secondary admin-danger" type="submit">Confirmar exclusão</button>{% endif %}
+      <a href="{{ url_for('admin.categories') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

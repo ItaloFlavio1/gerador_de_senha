@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="admin-toolbar"><div><h1>Produtos da loja</h1><p>{{ products|length }} produtos encontrados. Alterações aparecem na vitrine após atualizar a página.</p></div>
+<div class="admin-actions"><a class="btn-secondary" href="{{ url_for('admin.categories') }}">Categorias</a>
+<a class="btn-whatsapp-primary" href="{{ url_for('admin.edit_product') }}">+ Adicionar produto</a></div></div>
+<form method="get" class="admin-search"><input class="form-input" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Buscar produto ou opção"><button class="btn-secondary">Buscar</button></form>
+<div class="admin-product-list">
+{% for product in products %}
+<article class="admin-panel admin-product">
+  <img src="{{ product.image }}" alt="{{ product.name }}" width="100" height="90">
+  <div class="admin-product-info"><h2>{{ product.name }}</h2>
+    <p>{% if product.old_price %}<del>{{ product.old_price|brl }}</del> → {% endif %}<strong>{{ product.price|brl }}</strong>
+    {% if product.old_price %}<span class="admin-tag">{{ ((1 - product.price / product.old_price) * 100)|round|int }}% de desconto</span>{% endif %}</p>
+    <span class="admin-tag">{{ 'Na vitrine' if product.active else 'Oculto' }}</span>
+    <span class="admin-tag">{{ 'Disponível' if product.in_stock else 'Indisponível' }}</span>
+  </div>
+  <div class="admin-actions"><a class="btn-secondary" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Editar</a>
+  <a class="admin-danger" href="{{ url_for('admin.confirm_delete', product_id=product.id) }}">Excluir</a></div>
+</article>
+{% else %}<div class="admin-panel"><p>Nenhum produto encontrado. Adicione o primeiro produto ou limpe sua busca.</p></div>{% endfor %}
+</div>
+{% endblock %}

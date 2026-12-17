@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <!-- Barra Flutuante Fixa de Busca e Categorias -->
+  <div class="sticky-controls">
+    <div class="container controls-inner">
+      <nav class="category-bar" id="categoryBar" aria-label="Categorias do catálogo">
+        {% for cat in categories %}
+          <button
+            type="button"
+            class="category-chip {% if active_category == cat.id %}active{% endif %}"
+            data-category="{{ cat.id }}"
+          >
+            {{ cat.name }}
+          </button>
+        {% endfor %}
+      </nav>
+      <span class="status-pill"><span class="status-dot"></span>{{ store.badge_text }}</span>
+    </div>
+  </div>
+
+  <!-- Catálogo Simplificado -->
+  <main class="container main-content">
+    <div class="shopping-benefits" aria-label="Como comprar">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h18l-2-6H5zM5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10q0 5 4 2 3 3 5 0 3 3 5 0 4 3 4-2"/></svg><span><strong>Entrega ou retirada</strong><small>Combine o recebimento com a loja</small></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H8l-5 2 1-6a8 8 0 1 1 16-4Z"/><path d="M8 10h8M8 14h5"/></svg><span><strong>Atendimento pelo WhatsApp</strong><small>Fale direto com quem te atende</small></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span><strong>Pix, cartão e dinheiro</strong><small>Escolha como pagar no pedido</small></span></div>
+    </div>
+    <div class="catalog-heading" id="catalogo"><span class="eyebrow">Utilidades para o seu dia a dia</span></div>
+    <div class="catalog-toolbar">
+      <div class="catalog-status">
+        <h2 class="section-title" id="activeCategoryTitle">Todos os produtos</h2>
+        <span class="result-count" id="resultCount">{{ products|length }} {{ 'produto' if products|length == 1 else 'produtos' }}</span>
+      </div>
+      <button type="button" class="return-options-pill {% if active_category == 'all' and not search_query %}hidden{% endif %}" id="resetFilterBtn">
+        ← Mostrar todas as opções
+      </button>
+    </div>
+
+    {% if products | selectattr('badge', 'equalto', 'Exemplo') | list %}
+      <p class="catalog-note">Itens com selo “Exemplo” têm produtos e preços de demonstração.</p>
+    {% endif %}
+    <section class="products-grid" id="productsGrid" aria-live="polite">
+      {% for product in products %}
+        <article class="product-card" data-product-id="{{ product.id }}" tabindex="0" role="button" aria-label="Abrir opções de {{ product.name }}">
+          <div class="product-media">
+            <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy" />
+            {% if product.badge %}
+              <span class="product-badge">{{ product.badge }}</span>
+            {% endif %}
+            {% if product.puffs %}
+              <span class="puffs-tag">{{ product.puffs }}</span>
+            {% endif %}
+          </div>
+
+          <div class="product-body">
+            <h3 class="product-title">{{ product.name }}</h3>
+            <p class="product-desc">{{ product.short_desc }}</p>
+
+            {% if product.options %}
+              <div class="flavor-preview-row">
+                {% for opt in product.options[:3] %}
+                  <span class="flavor-mini-chip">{{ opt.name }}</span>
+                {% endfor %}
+                {% if product.options|length > 3 %}
+                  <span class="flavor-mini-chip more">+{{ product.options|length - 3 }} opções</span>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="product-footer">
+              <div class="price-wrap">
+                {% if product.old_price %}
+                  <span class="old-price">{{ product.old_price | brl }}</span>
+                {% endif %}
+                <span class="current-price">{{ product.price | brl }}</span>
+                <span class="price-caption">por unidade</span>
+              </div>
+
+              <a href="{{ url_for('catalog.product_modal_view', product_id=product.id) }}" class="card-order-link" data-open-product="{{ product.id }}">
+                {{ 'Ver produto' if product.in_stock else 'Indisponível' }}
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+
+    <div class="empty-state {% if products %}hidden{% endif %}" id="emptyState">
+      <div class="empty-icon">🔍</div>
+      <h3>Nenhuma opção encontrada</h3>
+      <p>Não encontramos produtos para essa busca ou filtro.</p>
+      <button type="button" class="btn-secondary" id="emptyResetBtn">
+        ← Voltar para todas as opções
+      </button>
+    </div>
+  </main>
+
+  <!-- Barra Flutuante Inferior do Pedido -->
+  <div class="floating-cart-bar hidden" id="floatingCartBar">
+    <div class="floating-cart-inner">
+      <div class="floating-cart-summary">
+        <span class="floating-cart-badge" id="floatingCartCount">0 itens</span>
+        <strong class="floating-cart-total" id="floatingCartTotal">R$ 0,00</strong>
+      </div>
+      <button type="button" class="btn-whatsapp-sm" id="openCartFloatingBtn">
+        Ver pedido &amp; Enviar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {% include "components/product_modal.html" %}
+  {% include "components/cart_drawer.html" %}
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.__APP_DATA__ = {{ {
+      "store": store,
+      "categories": categories,
+      "products": products,
+      "initialProduct": initial_product,
+      "urls": {
+        "index": url_for("catalog.index"),
+        "apiProducts": url_for("api.list_products"),
+        "apiWhatsappOrder": url_for("api.create_whatsapp_order")
+      }
+    } | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js', v='varejo-br-2') }}"></script>
+{% endblock %}

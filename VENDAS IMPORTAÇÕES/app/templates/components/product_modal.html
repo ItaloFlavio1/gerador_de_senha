@@ -1,0 +1,97 @@
+<!-- Tela Flutuante do Produto: seleção de opções e envio direto para o WhatsApp -->
+<div class="modal-backdrop hidden" id="productModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+  <div class="floating-modal" id="productModalCard">
+    <div class="modal-topbar">
+      <button type="button" class="back-to-options-btn" id="modalBackBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Voltar às opções</span>
+      </button>
+
+      <div class="modal-topbar-actions">
+        <button type="button" class="chip-action-btn" id="copyProductLinkBtn" title="Copiar link direto deste produto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>Link</span>
+        </button>
+        <button type="button" class="close-circle-btn" id="modalCloseBtn" aria-label="Fechar janela">×</button>
+      </div>
+    </div>
+
+    <div class="modal-scroll-body">
+      <div class="modal-hero">
+        <img id="modalProductImage" src="" alt="" class="modal-product-img" />
+        <div class="modal-hero-info">
+          <div class="modal-badges">
+            <span class="product-badge" id="modalProductBadge"></span>
+            <span class="puffs-tag" id="modalProductPuffs"></span>
+          </div>
+          <h2 class="modal-product-title" id="modalProductTitle"></h2>
+          <p class="modal-product-desc" id="modalProductDesc"></p>
+          <div class="modal-price-row">
+            <span class="modal-price" id="modalProductPrice"></span>
+            <span class="modal-old-price hidden" id="modalProductOldPrice"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section" id="modalOptionsSection">
+        <div class="modal-section-header">
+          <label class="section-label" id="modalOptionLabel">Escolha a opção</label>
+          <span class="selected-hint" id="modalSelectedOptionHint"></span>
+        </div>
+        <div class="options-pills" id="modalOptionsList"></div>
+      </div>
+
+      <div class="modal-section modal-qty-row">
+        <div>
+          <span class="section-label">Quantidade</span>
+          <span class="qty-subtotal" id="modalLineTotal">Total: R$ 0,00</span>
+        </div>
+        <div class="qty-stepper">
+          <button type="button" class="qty-btn" id="modalQtyMinus" aria-label="Diminuir quantidade">−</button>
+          <span class="qty-value" id="modalQtyValue">1</span>
+          <button type="button" class="qty-btn" id="modalQtyPlus" aria-label="Aumentar quantidade">+</button>
+        </div>
+      </div>
+
+      <div class="modal-section quick-order-box">
+        <div class="quick-grid">
+          <div>
+            <label class="mini-label" for="quickDeliverySelect">Recebimento</label>
+            <select id="quickDeliverySelect" class="form-select"></select>
+          </div>
+          <div>
+            <label class="mini-label" for="quickPaymentSelect">Pagamento</label>
+            <select id="quickPaymentSelect" class="form-select"></select>
+          </div>
+        </div>
+        <div class="quick-note-wrap">
+          <label class="mini-label" for="modalNoteInput">Observação / Endereço (opcional)</label>
+          <input
+            type="text"
+            id="modalNoteInput"
+            class="form-input"
+            placeholder="Ex.: endereço de entrega ou observação do pedido"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer-actions">
+      <button type="button" class="btn-secondary-outline" id="addToCartFromModalBtn">
+        + Adicionar à sacola e continuar
+      </button>
+      <button type="button" class="btn-whatsapp-primary" id="directWhatsappOrderBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.03 2a9.97 9.97 0 0 0-8.48 15.23L2 22l4.91-1.5A9.98 9.98 0 1 0 12.03 2Zm5.8 14.12c-.25.7-1.43 1.34-1.99 1.41-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.23.57.35.08.13.08.73-.17 1.43Z"/>
+        </svg>
+        <span>Pedir agora no WhatsApp</span>
+      </button>
+    </div>
+  </div>
+</div>

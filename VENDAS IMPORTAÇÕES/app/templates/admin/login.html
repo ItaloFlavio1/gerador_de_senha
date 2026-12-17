@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<section class="admin-panel login-panel">
+  <div class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
+  <span class="admin-eyebrow">Área administrativa</span>
+  <h1>Bem-vindo ao painel</h1><p>Entre para gerenciar os produtos da sua loja.</p>
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Usuário<input class="form-input" name="username" required autocomplete="username" autofocus></label>
+    <label>Senha<input class="form-input" type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn-whatsapp-primary" type="submit">Entrar no painel</button>
+  </form>
+  <p class="admin-help login-note">Acesso exclusivo para administradores.</p>
+</section>
+{% endblock %}

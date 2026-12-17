@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="admin-toolbar"><div><h1>Categorias da loja</h1><p>Crie categorias para organizar os produtos ou exclua as que não utiliza mais.</p></div>
+<a class="btn-secondary" href="{{ url_for('admin.index') }}">Voltar aos produtos</a></div>
+<section class="admin-panel">
+  <h2>Adicionar categoria</h2>
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nome da categoria<input class="form-input" name="name" maxlength="100" required value="{{ request.form.get('name', '') }}" placeholder="Ex.: Acessórios"></label>
+    <div><button class="btn-whatsapp-primary" type="submit">+ Adicionar categoria</button></div>
+  </form>
+</section>
+{% for category in categories %}
+<article class="admin-panel admin-toolbar">
+  <div><h2>{{ category.name }}</h2><p>{{ category.product_count }} produto(s), incluindo os ocultos</p></div>
+  <a class="btn-secondary admin-danger" href="{{ url_for('admin.delete_category', category_id=category.id) }}">Excluir categoria</a>
+</article>
+{% else %}<div class="admin-panel"><p>Nenhuma categoria cadastrada. Adicione a primeira acima.</p></div>{% endfor %}
+{% endblock %}

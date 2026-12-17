@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="admin-toolbar"><h1>{{ 'Editar produto' if editing else 'Adicionar produto' }}</h1><a href="{{ url_for('admin.index') }}">← Voltar aos produtos</a></div>
+<form method="post" enctype="multipart/form-data" class="admin-panel admin-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="admin-grid">
+    <label>Nome do produto<input class="form-input" name="name" value="{{ product.get('name', '') }}" maxlength="160" required></label>
+    <label>Medida / apresentação<input class="form-input" name="puffs" value="{{ product.get('puffs', '') }}" placeholder="Ex.: 350 ml ou 2 peças"></label>
+    <label>Categoria<select class="form-select" name="category_id">{% for category in categories %}<option value="{{ category.id }}" {% if product.get('category_id') == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+    <label>Ou criar categoria<input class="form-input" name="new_category" value="{{ request.form.get('new_category', '') }}" placeholder="Ex.: Cozinha"></label>
+    <label>Preço de venda (R$)<input class="form-input" name="price" value="{{ product.get('price', '') }}" inputmode="decimal" placeholder="6,50" required></label>
+    <label>Preço original, antes do desconto (opcional)<input class="form-input" name="old_price" value="{{ product.get('old_price') if product.get('old_price') is not none else '' }}" inputmode="decimal" placeholder="7,50"><small>Use um valor maior que o preço de venda. O desconto aparece automaticamente.</small></label>
+  </div>
+  <label>Descrição curta<textarea class="form-input" name="short_desc" rows="2">{{ product.get('short_desc', '') }}</textarea></label>
+  <label>Descrição completa<textarea class="form-input" name="full_desc" rows="4">{{ product.get('full_desc', '') }}</textarea></label>
+  <div class="admin-grid"><label>Selo de destaque<input class="form-input" name="badge" value="{{ product.get('badge', '') }}" placeholder="Ex.: Oferta"></label>
+  <label>Título das opções<input class="form-input" name="option_label" value="{{ product.get('option_label', '') }}" placeholder="Escolha a cor"></label></div>
+  <label>Cores / opções (um por linha)<textarea class="form-input" name="options" rows="7" placeholder="Areia&#10;!Verde">{% for option in product.options %}{{ '' if option.available else '!' }}{{ option.name }}{{ '\n' if not loop.last else '' }}{% endfor %}</textarea><small>Coloque ! no início para deixar uma opção indisponível, por exemplo: !Verde. Deixe vazio para vender sem opções.</small></label>
+  <label>Foto do produto<input class="form-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP. Máximo 5 MB. A foto é salva no SQLite.</small></label>
+  {% if product.get('image') %}<img class="admin-preview" src="{{ product.image }}" alt="Foto atual"><label class="admin-checkbox"><input type="checkbox" name="remove_photo">Remover foto atual e usar ilustração</label>{% endif %}
+  <label class="admin-checkbox"><input type="checkbox" name="active" {% if product.active %}checked{% endif %}>Exibir na vitrine</label>
+  <label class="admin-checkbox"><input type="checkbox" name="in_stock" {% if product.in_stock %}checked{% endif %}>Disponível para pedidos</label>
+  <div class="admin-actions"><button class="btn-whatsapp-primary" type="submit">Salvar produto</button><a href="{{ url_for('admin.index') }}">Cancelar</a></div>
+</form>
+{% endblock %}

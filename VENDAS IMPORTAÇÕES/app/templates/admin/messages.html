@@ -1,0 +1,53 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<h1>Mensagens do WhatsApp</h1>
+<p>Personalize a mensagem que o cliente abre no WhatsApp ao enviar um pedido. Salve modelos e escolha qual usar na loja.</p>
+<section class="admin-panel">
+  <h2>Em uso: {{ active.name if active else 'Mensagem original' }}</h2>
+  <p>A mensagem aplicada vale para os próximos pedidos. Os dados são preenchidos automaticamente.</p>
+  <div class="admin-actions">
+    <a class="btn-secondary" href="{{ url_for('admin.messages') }}">+ Novo modelo</a>
+    {% if active %}<form method="post" action="{{ url_for('admin.messages') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn-secondary" name="action" value="restore">Usar mensagem original</button>
+    </form>{% endif %}
+  </div>
+  {% for item in models %}
+  <div class="message-model">
+    <div><strong>{{ item.name }}</strong> {% if item.active %}<span class="admin-tag">Em uso</span>{% endif %}</div>
+    <div class="admin-actions">
+      <a href="{{ url_for('admin.messages', model_id=item.id) }}">Editar / visualizar</a>
+      <form method="post" action="{{ url_for('admin.messages', model_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if not item.active %}<button class="btn-secondary" name="action" value="apply">Aplicar</button>{% endif %}
+        <button class="btn-secondary admin-danger" name="action" value="delete" onclick="return confirm('Excluir este modelo? Se estiver em uso, a mensagem original será aplicada.')">Excluir</button>
+      </form>
+    </div>
+  </div>
+  {% else %}<p>Nenhum modelo salvo. Crie o primeiro abaixo.</p>{% endfor %}
+</section>
+<div class="admin-grid">
+  <section class="admin-panel">
+    <h2>{{ 'Editar modelo' if model_id else 'Novo modelo' }}</h2>
+    <form method="post" class="admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nome do modelo<input class="form-input" name="name" maxlength="80" value="{{ draft.name }}" placeholder="Ex.: Atendimento padrão"></label>
+      <label>Mensagem<textarea class="form-textarea" name="body" rows="17" maxlength="5000" required>{{ draft.body }}</textarea></label>
+      <small>Mantenha os campos {itens} e {total}. Linhas que contêm apenas campos sem informação são omitidas. Use *texto* para negrito no WhatsApp.</small>
+      <div class="admin-actions">
+        <button class="btn-secondary" name="action" value="preview">Visualizar exemplo</button>
+        <button class="btn-secondary" name="action" value="save">Salvar modelo</button>
+        <button class="btn-whatsapp-primary" name="action" value="save_apply">Salvar e aplicar</button>
+      </div>
+      {% if draft.active %}<small>Este modelo está em uso. Salvar suas alterações também atualiza os próximos pedidos.</small>{% endif %}
+    </form>
+  </section>
+  <section class="admin-panel">
+    <h2>Prévia com dados de exemplo</h2>
+    <p>Clique em “Visualizar exemplo” após editar. A prévia não envia mensagens nem salva alterações.</p>
+    <pre class="message-preview">{{ preview }}</pre>
+    <h2>Campos disponíveis</h2>
+    <dl class="message-fields">{% for key, label in fields.items() %}<dt><code>{{ '{' ~ key ~ '}' }}</code></dt><dd>{{ label }}</dd>{% endfor %}</dl>
+  </section>
+</div>
+{% endblock %}

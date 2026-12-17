@@ -1,0 +1,171 @@
+IMPORTS CM - PUBLICAR NO VPS POR IP OU DOMINIO
+
+VERSAO CONVENIENCIA E UTILIDADES
+
+Uma instalacao nova cria seis utensilios com ilustracoes e precos de
+demonstracao. Confira produtos, estoque, descricoes e valores no painel
+antes de vender e remova o selo Exemplo dos itens que estiverem prontos.
+Atualizar o codigo nao substitui o banco de uma instalacao existente.
+Para transferir o catalogo atual, use um backup atualizado do Docker,
+conforme a secao de backup abaixo. O ZIP nao contem usuarios nem senhas.
+
+ACESSO SEM DOMINIO (HTTP PELO IP)
+
+Com o projeto extraido no VPS e Docker Compose instalado:
+
+cp .env.example .env
+chmod 600 .env
+python3 -c "import secrets; print(secrets.token_hex(32))"
+nano .env
+
+Preencha SECRET_KEY com a chave gerada e STORE_WHATSAPP com seu numero.
+Para HTTP por IP, mantenha DOMAIN=:80 e SESSION_COOKIE_SECURE=false.
+Se ja tem .env, ajuste essas duas variaveis nele e preserve SECRET_KEY.
+O Caddyfile usa DOMAIN e ja encaminha para web:8000, sem precisar editar.
+Libere TCP 80 no firewall do VPS e do provedor, mantendo SSH permitido.
+
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100 web caddy
+docker compose exec web flask --app wsgi create-admin
+
+Acesse http://IP_DO_SERVIDOR e http://IP_DO_SERVIDOR/admin/.
+O administrador e criado pelo comando acima, nao por senha no .env.
+Em HTTP, senhas e sessoes trafegam sem criptografia. Para administrar
+pela internet com HTTPS, configure um dominio conforme as secoes abaixo.
+Ao migrar para HTTPS, altere DOMAIN para o dominio sem https:// e defina
+SESSION_COOKIE_SECURE=true; execute docker compose up -d --build.
+Nao use docker compose down -v, pois apaga os dados dos volumes.
+
+PUBLICACAO COM GITLAB + VPS + DOMINIO (HTTPS)
+
+O pacote contem o codigo e a configuracao de publicacao. Nao publica o
+site sozinho. GitLab Pages hospeda sites estaticos; esta loja usa Python
+e SQLite, portanto precisa de um VPS Linux com disco persistente.
+Arquitetura: GitLab (codigo) -> VPS (Docker + Flask) -> dominio (HTTPS).
+
+1. PREPARAR O GITLAB
+
+Crie um projeto vazio e privado em https://gitlab.com/projects/new.
+Extraia o ZIP no seu computador. Envie o conteudo extraido ao repositorio,
+incluindo os arquivos que comecam com ponto. Nao envie o ZIP como unico
+arquivo do repositorio.
+
+Se usar Git no computador (instalador: https://git-scm.com/downloads/win),
+abra um terminal na pasta extraida e execute, substituindo a URL:
+
+git init -b main
+git add .
+git commit -m "Preparar loja IMPORTS CM"
+git remote add origin https://gitlab.com/SEU_USUARIO/imports-cm.git
+git push -u origin main
+
+A pipeline do GitLab executa os testes. Ela nao publica automaticamente.
+Nunca envie a pasta instance, arquivos .env, backups ou chaves privadas.
+O ZIP nao inclui o banco local nem os acessos existentes do painel.
+
+2. PREPARAR O SERVIDOR
+
+Tenha um VPS com Ubuntu 24.04 LTS, acesso SSH e IP publico.
+Instale Git, Python 3 e Docker Engine com o plugin Docker Compose:
+https://docs.docker.com/engine/install/ubuntu/
+
+Os comandos abaixo usam um usuario com permissao para executar Docker.
+Caso o seu usuario nao tenha essa permissao, use sudo antes de docker.
+Libere TCP 80 e 443 no firewall do VPS e do provedor. Mantenha o acesso
+SSH permitido. A porta 8000 da aplicacao fica somente na rede do Docker.
+
+Para clonar um projeto privado, cadastre no GitLab uma chave SSH do VPS
+como Deploy Key com acesso apenas de leitura. Nao coloque token na URL.
+Documentacao: https://docs.gitlab.com/user/project/deploy_keys/
+
+No VPS, substitua SEU_USUARIO pelo caminho real do seu projeto:
+
+git clone git@gitlab.com:SEU_USUARIO/imports-cm.git
+cd imports-cm
+cp .env.example .env
+chmod 600 .env
+python3 -c "import secrets; print(secrets.token_hex(32))"
+nano .env
+
+Preencha DOMAIN com seu dominio (ex.: loja.suaempresa.com.br),
+SECRET_KEY com a chave gerada e STORE_WHATSAPP com seu numero real.
+Defina SESSION_COOKIE_SECURE=true para o acesso com HTTPS.
+Mantenha essa chave nas atualizacoes. Nao use os exemplos como dominio
+ou numero de atendimento reais.
+
+3. CONECTAR O DOMINIO
+
+No painel DNS onde voce administra seu dominio, crie um registro A
+para o IP publico do VPS. Para loja.suaempresa.com.br, o nome e loja;
+para suaempresa.com.br, normalmente o nome e @.
+Remova ou corrija registros A/AAAA conflitantes para esse mesmo nome.
+Este pacote configura apenas o nome informado em DOMAIN.
+Aguarde o DNS apontar para o VPS antes de iniciar o Caddy.
+Com o dominio acessivel nas portas 80 e 443, Caddy solicita e renova
+automaticamente o certificado HTTPS:
+https://caddyserver.com/docs/automatic-https
+
+4. INICIAR E CRIAR O ACESSO
+
+No VPS, dentro da pasta do projeto:
+
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100 web caddy
+docker compose exec web flask --app wsgi create-admin
+
+O ultimo comando pede usuario e senha do painel, sem salvar a senha no Git.
+Acesse https://SEU_DOMINIO e https://SEU_DOMINIO/admin/.
+Confirme a vitrine, login, categorias e envio do pedido ao WhatsApp.
+
+O primeiro inicio cria um catalogo de exemplo. O volume store_data guarda
+produtos, categorias, fotos e usuarios entre reinicios e atualizacoes.
+Use uma unica instancia web: este pacote foi preparado para SQLite.
+
+5. LEVAR OS PRODUTOS E CATEGORIAS DO COMPUTADOR (OPCIONAL)
+
+Esta etapa substitui o banco do servidor. Use apenas na primeira migracao,
+antes de cadastrar dados no servidor. Guarde os backups fora do GitLab.
+
+No PowerShell do computador, na pasta original do projeto, crie uma
+copia consistente do banco local, mesmo com o servidor local ligado:
+
+.\.venv\Scripts\python.exe -c "import sqlite3; src=sqlite3.connect('instance/loja.sqlite3'); dst=sqlite3.connect('instance/migracao.sqlite3'); src.backup(dst); dst.close(); src.close()"
+scp instance/migracao.sqlite3 USUARIO@IP_DO_VPS:/tmp/imports-migracao.sqlite3
+
+No VPS, na pasta do projeto, pare a aplicacao, copie e ajuste a permissao:
+
+docker compose stop web
+docker compose cp /tmp/imports-migracao.sqlite3 web:/app/instance/loja.sqlite3
+docker compose run --rm --no-deps --user root web chown 10001:10001 /app/instance/loja.sqlite3
+docker compose start web
+
+Os usuarios do painel local tambem sao transferidos. Execute create-admin
+se precisar criar ou redefinir um acesso. A chave de sessao e a do .env
+do servidor; os usuarios precisam entrar novamente.
+Depois da verificacao, remova apenas a copia temporaria /tmp/imports-migracao.sqlite3
+do VPS. Guarde o backup local em lugar privado.
+
+6. ATUALIZAR E FAZER BACKUP
+
+Antes de atualizar, crie uma copia consistente do banco no VPS:
+
+docker compose exec web python -c "import sqlite3; src=sqlite3.connect('/app/instance/loja.sqlite3'); dst=sqlite3.connect('/app/instance/backup.sqlite3'); src.backup(dst); dst.close(); src.close()"
+docker compose cp web:/app/instance/backup.sqlite3 ./backup-loja.sqlite3
+
+Copie backup-loja.sqlite3 para um lugar privado fora do VPS. Guarde tambem
+o .env de forma privada. O backup inclui produtos, fotos e usuarios.
+Para atualizar o codigo, apos a pipeline do GitLab passar:
+
+git pull --ff-only
+docker compose up -d --build
+docker compose ps
+
+Nao use docker compose down -v: a opcao -v remove os volumes e os dados.
+Para restaurar um backup, siga os comandos da migracao, usando seu arquivo
+de backup como origem. Pare web antes de substituir o banco.
+
+Se o HTTPS falhar, confira o DNS, portas 80/443 e os logs do Caddy.
+Se o painel nao mantiver o login, confira SESSION_COOKIE_SECURE:
+true para HTTPS; false apenas para acesso HTTP sem criptografia.
